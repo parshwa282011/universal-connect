@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "authors": ["${authors}"],
+  "license": "${license}",
+  "icon": "assets/universalconnect/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.parshwa.universalconnect.loader.fabric.UniversalConnectFabric"]
+  },
+  "mixins": ["universalconnect.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}"
+  }
+}

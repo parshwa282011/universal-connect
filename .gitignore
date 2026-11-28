@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+.kotlin/
+build/
+out/
+classes/
+
+# Minecraft run directories (one per node: run/<version>-<loader>/)
+run/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+*.launch
+
+# OS
+.DS_Store
+
+# JVM crash/profiling
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# Secrets — never commit API credentials or tokens
+.env
+*.secret
+secrets/
