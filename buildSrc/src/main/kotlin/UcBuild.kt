@@ -8,17 +8,10 @@ object UcBuild {
         if (isUnobfuscatedEra) JavaVersion.VERSION_25 else JavaVersion.VERSION_21
 
     /**
-     * Mod version with an optional release-channel suffix, e.g. `0.1.0`, `0.1.0-alpha.42`, `0.1.0-beta.7`.
-     *
-     * Controlled by Gradle properties (CI sets them from the branch):
-     *  - `uc.channel` = release | alpha | beta   (default: release)
-     *  - `uc.build`   = build number appended to pre-release channels (optional)
+     * The mod version, passed in with `-Puc.version=...` (CI computes it with scripts/version.sh):
+     * `1.0.0` (main), `alpha-0.2.0-1a2b3c4`, `beta-0.1.3-1a2b3c4`, or `dev-1a2b3c4` (local).
+     * Falls back to `dev` when the property is not set.
      */
-    fun modVersion(project: Project, base: String): String {
-        val channel = project.providers.gradleProperty("uc.channel").orNull?.trim().orEmpty()
-        if (channel.isEmpty() || channel == "release") return base
-        require(channel == "alpha" || channel == "beta") { "uc.channel must be release, alpha or beta (got '$channel')" }
-        val build = project.providers.gradleProperty("uc.build").orNull?.trim()?.takeIf { it.isNotEmpty() }
-        return if (build != null) "$base-$channel.$build" else "$base-$channel"
-    }
+    fun modVersion(project: Project): String =
+        project.providers.gradleProperty("uc.version").orNull?.trim()?.takeIf { it.isNotEmpty() } ?: "dev"
 }

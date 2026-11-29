@@ -4,6 +4,7 @@ Client-side Minecraft mod that brings Discord, Spotify, Reddit, Telegram, Twitch
 
 - **Spec:** [docs/CONCEPT.md](docs/CONCEPT.md)
 - **Feasibility analysis and revised roadmap:** [docs/ANALYSIS.md](docs/ANALYSIS.md)
+- **Branches, versions, releases, publishing:** [docs/RELEASING.md](docs/RELEASING.md)
 - **Status:** build infrastructure only. No feature code yet.
 
 ## Targets
@@ -39,11 +40,12 @@ scripts/build.sh fabric              # every Fabric node
 scripts/build.sh beta                # a branch preset (oldest + latest)
 scripts/build.sh                     # everything (20 jars)
 
-scripts/build.sh --channel beta --build 7 26.3-fabric   # -> 0.1.0-beta.7+26.3
+scripts/build.sh --as-branch beta 26.3-fabric   # version the next beta release would get
+scripts/build.sh --version test-1 26.3          # any version string
 scripts/build.sh --clean 1.21.1-neoforge
 ```
 
-Jars are written to `build/libs/<mod version>/`. Only the selected nodes (plus the primary node, which Stonecutter always needs) are configured, so a single-node build doesn't download or set up the other 19.
+Jars are written to `build/libs/<version>/`. Local builds are versioned `dev-<commit>`. Only the selected nodes (plus the primary node, which Stonecutter always needs) are configured, so a single-node build doesn't download or set up the other 19.
 
 The raw Gradle equivalent is `./gradlew -Puc.targets=<tokens> buildTargets`, where tokens are comma-separated: `all`, `latest`, `oldest`, a preset, a version, a loader, or a node.
 
@@ -73,17 +75,15 @@ oldGuiApi();
 
 To see or edit the code as another node sees it, run `scripts/switch.sh 26.3-fabric`. Run `scripts/switch.sh` with no argument to switch back **before committing**. Keep conditionals inside `platform/` wherever you can.
 
-## Branches and CI
+## Branches, releases and publishing
 
-| Branch  | Audience                 | CI builds                   | Version format             |
-| ------- | ------------------------ | --------------------------- | -------------------------- |
-| `main`  | Public releases          | all 20 nodes                | `0.1.0+1.21.1`             |
-| `alpha` | Testing with players     | all 20 nodes                | `0.1.0-alpha.<run>+1.21.1` |
-| `beta`  | Internal testing only    | oldest + latest (4 nodes)   | `0.1.0-beta.<run>+1.21.1`  |
+| Branch  | Purpose                                | How changes get in | Every push creates              | Version example        |
+| ------- | -------------------------------------- | ------------------ | ------------------------------- | ---------------------- |
+| `beta`  | Day-to-day work, small features        | direct push        | GitHub pre-release (4 jars)     | `beta-0.1.3-1a2b3c4`   |
+| `alpha` | Minor changes, fixes, player testing   | PR from `beta`     | GitHub pre-release (20 jars)    | `alpha-0.2.0-1a2b3c4`  |
+| `main`  | Big releases                           | PR from `alpha`    | GitHub release (20 jars)        | `1.0.0`                |
 
-Changes flow `beta → alpha → main`. Pull requests build with the preset of the branch they target. Every node is its own CI job, and its jars are uploaded as an artifact named `universalconnect-<node>`. You can also run the workflow manually from the Actions tab with custom targets.
-
-To change what a branch builds, edit `preset.<branch>` in [build-targets.properties](build-targets.properties).
+Versions follow `MAIN.ALPHA.BETA` and are computed from git tags. To publish an alpha or main release to Modrinth and CurseForge, run `scripts/publish.sh`. Full details and one-time setup are in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Adding a Minecraft version
 
@@ -100,8 +100,9 @@ settings.gradle.kts           target selection (-Puc.targets), Stonecutter nodes
 stonecutter.gradle.kts        active node, conditionals/swaps/replacements, buildTargets task
 build.fabric.gradle.kts       per-node Fabric build (Loom; remap ≤1.21.11, no-remap 26.x)
 build.neoforge.gradle.kts     per-node NeoForge build (ModDevGradle)
-buildSrc/                     shared build logic (Java version, channel versioning)
-scripts/                      build.sh, run.sh, switch.sh, targets.sh
+buildSrc/                     shared build logic (Java version, version property)
+scripts/                      build.sh, run.sh, switch.sh, targets.sh, version.sh, publish.sh/.py
+.github/workflows/            ci.yml (build + release), branch-flow.yml, publish.yml
 src/main/java/com/parshwa/universalconnect/
   UniversalConnect.java       loader-independent bootstrap
   loader/{fabric,neoforge}/   thin loader entrypoints

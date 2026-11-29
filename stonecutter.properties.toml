@@ -9,7 +9,7 @@
 mod.id = "universalconnect"
 mod.name = "Universal Connect"
 mod.group = "com.parshwa.universalconnect"
-mod.version = "0.1.0"
+# The mod version is NOT set here: it comes from git tags via scripts/version.sh (-Puc.version).
 mod.description = "Discord, Spotify, Reddit, Telegram, Twitch and YouTube inside Minecraft, plus instant gameplay clips."
 mod.authors = "Parshwa"
 mod.license = "All-Rights-Reserved"

@@ -1,0 +1,30 @@
+# Enforces the promotion path: beta -> alpha -> main.
+# Required status check on alpha and main (see docs/RELEASING.md).
+name: Branch flow
+
+on:
+  pull_request:
+    branches: [main, alpha]
+
+permissions: {}
+
+jobs:
+  check:
+    name: Branch flow
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          case $BASE in
+            alpha) want=beta ;;
+            main)  want=alpha ;;
+          esac
+          if [[ $HEAD_REPO != "$REPO" || $HEAD != "$want" ]]; then
+            echo "::error::Pull requests into '$BASE' must come from '$want' in this repository (got '$HEAD_REPO:$HEAD'). Flow: beta -> alpha -> main."
+            exit 1
+          fi
+          echo "OK: $want -> $BASE"

@@ -6,7 +6,7 @@ plugins {
     id("uc-common")
 }
 
-version = "${UcBuild.modVersion(project, sc.properties["mod.version"])}+${sc.current.version}"
+version = "${UcBuild.modVersion(project)}+${sc.current.version}"
 base.archivesName = "${sc.properties["mod.id"]}-neoforge"
 
 val requiredJava = UcBuild.javaFor(sc.current.parsed >= "26.1")
@@ -56,7 +56,7 @@ tasks {
         val props = mapOf(
             "id" to sc.properties["mod.id"],
             "name" to sc.properties["mod.name"],
-            "version" to UcBuild.modVersion(project, sc.properties["mod.version"]),
+            "version" to UcBuild.modVersion(project),
             "description" to sc.properties["mod.description"],
             "authors" to sc.properties["mod.authors"],
             "license" to sc.properties["mod.license"],
@@ -83,8 +83,8 @@ tasks {
 
     register<Copy>("buildAndCollect") {
         group = "build"
-        description = "Builds this node's jars and copies them to build/libs/<mod version>/"
+        description = "Builds this node's jars and copies them to build/libs/<version>/"
         from(jar.flatMap { it.archiveFile }, named<Jar>("sourcesJar").flatMap { it.archiveFile })
-        into(rootProject.layout.buildDirectory.dir("libs/${sc.properties["mod.version"]}"))
+        into(rootProject.layout.buildDirectory.dir("libs/${UcBuild.modVersion(project)}"))
     }
 }

@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 public final class UniversalConnect {
     public static final String MOD_ID = "universalconnect";
     public static final String NAME = "Universal Connect";
-    public static final String VERSION = /*$ mod_version*/ "0.1.0";
     public static final String MINECRAFT = /*$ minecraft*/ "1.21.1";
     public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
 
@@ -20,7 +19,7 @@ public final class UniversalConnect {
 
     /** Called once on the client by the active loader's entrypoint. */
     public static void init() {
-        LOGGER.info("{} {} loaded on {} for Minecraft {}", NAME, VERSION, Platform.LOADER, MINECRAFT);
+        LOGGER.info("{} loaded on {} for Minecraft {}", NAME, Platform.LOADER, MINECRAFT);
     }
 
     /** Namespaced id. Stonecutter rewrites ResourceLocation -> Identifier on 1.21.11+. */

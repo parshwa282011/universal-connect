@@ -22,7 +22,7 @@ stonecutter parameters {
     }
 
     // `/*$ name*/ "value";` in source gets the rest of the line replaced per node.
-    swaps["mod_version"] = "\"${properties["mod.version"]}\";"
+    // (Not for the mod version: the primary node compiles src/ as-is. Read it from loader metadata.)
     swaps["minecraft"] = "\"${current.version}\";"
     swaps["loader"] = "\"$loader\";"
 
@@ -42,7 +42,7 @@ val selectedNodes = gradle.extensions.extraProperties["uc.selectedNodes"] as Lis
 
 tasks.register("buildTargets") {
     group = "universal connect"
-    description = "Builds every selected node and collects jars into build/libs/<mod version>/"
+    description = "Builds every selected node and collects jars into build/libs/<version>/"
     dependsOn(selectedNodes.map { ":$it:buildAndCollect" })
 }
 

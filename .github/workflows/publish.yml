@@ -1,0 +1,85 @@
+# Publishes an existing alpha or main GitHub release to Modrinth and CurseForge.
+# Manual only: Actions tab -> Publish -> Run workflow, or `scripts/publish.sh` from a terminal.
+#
+#   main release  1.0.0               -> platform version "1.0.0"        (type: release)
+#   alpha release alpha-0.2.0-1a2b3c4 -> platform version "alpha-0.2.0"  (type: alpha)
+#   beta releases are GitHub-only and are rejected.
+#
+# Needs repository secrets MODRINTH_TOKEN, CURSEFORGE_TOKEN and
+# repository variables MODRINTH_PROJECT_ID, CURSEFORGE_PROJECT_ID.
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Release tag to publish (e.g. 1.0.0 or alpha-0.2.0-1a2b3c4). Empty = newest alpha or main release."
+        required: false
+        default: ""
+      platforms:
+        description: "Where to publish"
+        type: choice
+        options: [both, modrinth, curseforge]
+        default: both
+      dry_run:
+        description: "Dry run (resolve everything, upload nothing)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish ${{ inputs.release || 'latest' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT: ${{ inputs.release }}
+        run: |
+          tag=$INPUT
+          if [[ -z $tag ]]; then
+            tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
+              --jq '[.[] | select(.tagName | test("^(alpha-)?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9a-f]+)?$"))] | sort_by(.createdAt) | last | .tagName // empty')
+          fi
+          [[ -n $tag ]] || { echo "::error::No alpha or main release found."; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing $tag"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.rel.outputs.tag }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Download release jars and notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.rel.outputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.jar' --dir dist
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > dist/CHANGELOG.md
+          ls -1 dist
+
+      - name: Publish
+        env:
+          TAG: ${{ steps.rel.outputs.tag }}
+          PLATFORMS: ${{ inputs.platforms }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: |
+          args=(--tag "$TAG" --dist dist --changelog dist/CHANGELOG.md --platforms "$PLATFORMS")
+          [[ $DRY_RUN == true ]] && args+=(--dry-run)
+          python3 -I scripts/publish.py "${args[@]}"

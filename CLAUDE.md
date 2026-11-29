@@ -12,6 +12,11 @@ Client-side Minecraft mod. One Stonecutter source tree builds 10 Minecraft versi
 - All network I/O happens off the render thread. Hand results back with `Minecraft.getInstance().execute(...)`.
 - Dependency versions live in stonecutter.properties.toml. The version/loader matrix and branch presets live in build-targets.properties. Don't hardcode either in build scripts.
 
+## Git / releases
+
+- Only push to `beta`. `alpha` and `main` accept pull requests only (`beta` → `alpha` → `main`), merged with merge commits. See docs/RELEASING.md.
+- Never create, move or delete version tags by hand. CI owns them, and they drive version numbering.
+
 ## Verifying changes
 
 - Fast check on the primary node: `scripts/build.sh 1.21.1-neoforge`
