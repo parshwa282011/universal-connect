@@ -18,7 +18,7 @@ The biggest architecture decision, which you still need to make, is:
 
 > **Client-only with "bring your own credentials"** (no server costs; more setup for players), **or a small hosted backend** (token exchange, Discord relay bot, quota pooling; costs money and must be secured and run).
 
-My recommendation: start client-only, with every integration behind an `AuthProvider` interface so a backend can be added later without touching UI code.
+**Decided: client-only.** Every integration still sits behind an `AuthProvider` interface, so a backend could be added later without touching UI code.
 
 ## Per-integration
 
@@ -124,9 +124,14 @@ The original roadmap put the notification engine in phase 6, but every integrati
 | 10 | Native recorder (FFmpeg, PBO capture, audio) | Largest, most platform-specific |
 | 11 | Polish, animations, performance | — |
 
-## Open decisions
+## Decisions
 
-1. Client-only (bring your own credentials) or a hosted backend?
-2. License (currently an all-rights-reserved placeholder in `LICENSE`).
-3. Publishing: which platforms (Modrinth / CurseForge / GitHub Releases) and which branches publish where.
-4. Whether Telegram and the native recorder ship in the main jar or as separate add-ons.
+| Question | Decision (2026-11-29) |
+|---|---|
+| Hosted backend? | **No.** Client-only: players bring their own API apps and credentials. Integrations needing a server (Discord relay bot) are out of scope unless this changes. |
+| License | All rights reserved (placeholder in `LICENSE`). |
+| Publishing | GitHub release on every push to beta/alpha/main. Alpha and main releases are published manually to Modrinth + CurseForge. See [RELEASING.md](RELEASING.md). |
+
+## Still open
+
+- Whether Telegram (TDLib natives) and the native recorder ship in the main jar or as separate add-ons.
