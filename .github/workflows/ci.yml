@@ -17,9 +17,13 @@ on:
   workflow_dispatch:
     inputs:
       targets:
-        description: "Targets to build (e.g. 26.3-fabric, 1.21.1, fabric, all). Empty = branch preset. Never releases."
+        description: "Targets to build (e.g. 26.3-fabric, 1.21.1, fabric, all). Empty = branch preset. Ignored when releasing."
         required: false
         default: ""
+      release:
+        description: "Release this branch's head commit if it has no release yet (e.g. a push whose CI never ran)"
+        type: boolean
+        default: false
 
 # One run per branch at a time; releases are never cancelled half-way.
 concurrency:
@@ -49,14 +53,25 @@ jobs:
           BRANCH: ${{ github.base_ref || github.ref_name }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           INPUT_TARGETS: ${{ inputs.targets }}
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
           preset=$(scripts/targets.sh --preset-for-branch "$BRANCH")
+
+          wants_release=false
+          if [[ $EVENT == push || ( $EVENT == workflow_dispatch && $INPUT_RELEASE == true ) ]]; then
+            case $BRANCH in
+              main|alpha|beta) wants_release=true ;;
+              *) echo "::warning::Only main, alpha and beta are released; building without a release." ;;
+            esac
+          fi
+          # Releases always use the branch preset, so every release has the same set of jars.
+          [[ $wants_release == true ]] && INPUT_TARGETS=""
           # Word-split manual input into tokens on purpose (e.g. "26.3 1.21.1-neoforge").
           # shellcheck disable=SC2086
           nodes=$(scripts/targets.sh --json ${INPUT_TARGETS:-$preset})
 
           release=false
-          if [[ $EVENT == push ]]; then
+          if [[ $wants_release == true ]]; then
             if scripts/version.sh --is-released "$HEAD_SHA"; then
               echo "::notice::Commit already has a release tag, skipping release."
               version=$(git tag --points-at "$HEAD_SHA" | head -1)

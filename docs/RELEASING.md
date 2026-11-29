@@ -43,6 +43,7 @@ Every push to one of the three branches creates a GitHub release. The number is 
 - The suffix is the 7-character commit hash. Main releases carry no prefix or hash.
 - Jar names add the loader and Minecraft node, for example `universalconnect-fabric-alpha-0.1.0-9f8e7d6+1.21.1.jar`.
 - A commit that already has a release tag is never released twice, so re-running a workflow is safe.
+- If a push's CI never ran, open Actions → CI → Run workflow, pick the branch and tick **release**. That releases the branch head exactly as a push would.
 - If several pushes land on the same branch while a release is still building, GitHub keeps only the newest queued run. The commits in between are built into that release but don't get one of their own.
 
 ## Publishing to Modrinth and CurseForge
